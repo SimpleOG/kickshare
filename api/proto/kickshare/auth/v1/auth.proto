@@ -1,0 +1,5 @@
+syntax = "proto3";
+
+package kickshare.auth.v1;
+
+import "google/protobuf/timestamp.proto";

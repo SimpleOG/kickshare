@@ -1,0 +1,4 @@
+log_level: debug
+http_addr: ":8081"
+grpc_addr: ":9000"
+pg_max_conns: 10
