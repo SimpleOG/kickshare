@@ -5,7 +5,6 @@ import "errors"
 var (
 	ErrInvalidEmail       = errors.New("invalid email")
 	ErrWeakPassword       = errors.New("weak password")
-	ErrPasswordCharset    = errors.New("password must contain only latin letters, digits and punctuation")
 	ErrEmailTaken         = errors.New("email already taken")
 	ErrUserNotFound       = errors.New("user not found")
 	ErrInvalidCredentials = errors.New("invalid credentials")

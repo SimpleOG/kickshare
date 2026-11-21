@@ -1,5 +1,6 @@
 package domain
 
+// Пакет без внешних зависимостей - описывает предметную область  сущностей и логику без привязки к бд
 import (
 	"slices"
 	"time"
@@ -38,7 +39,7 @@ func NewUser(id uuid.UUID, email, passwordHash string, now time.Time) *User {
 	return &User{
 		ID:           id,
 		Email:        email,
-		PasswordHash: passwordHash,
+		PasswordHash: passwordHash, //ловим уже хеш паспорта. Опять же - избегаем внешних зависимостей
 		Roles:        []Role{RoleRider},
 		Status:       StatusActive,
 		Version:      0,
@@ -66,6 +67,6 @@ func (u *User) Unblock(now time.Time) {
 		return
 	}
 	u.Status = StatusActive
-	u.BlockedReason = ""
 	u.UpdatedAt = now
+	u.BlockedReason = ""
 }
