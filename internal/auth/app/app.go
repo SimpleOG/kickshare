@@ -4,10 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net/http"
-	"sync/atomic"
-	"time"
-
 	authv1 "github.com/SimpleOG/kickshare/gen/go/kickshare/auth/v1"
 	authgrpc "github.com/SimpleOG/kickshare/internal/auth/adapters/grpc"
 	authpg "github.com/SimpleOG/kickshare/internal/auth/adapters/postgres"
@@ -20,6 +16,9 @@ import (
 	"go.uber.org/zap"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
+	"net/http"
+	"sync/atomic"
+	"time"
 )
 
 const readyzPingTimeout = 2 * time.Second

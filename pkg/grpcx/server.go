@@ -28,9 +28,7 @@ func NewServer(log *zap.Logger, extra ...grpc.UnaryServerInterceptor) *grpc.Serv
 			Timeout:           10 * time.Second,
 		}),
 	)
-
-	// Без reflection grpcurl не сможет узнать список методов,
-	// и придётся каждый раз указывать ему .proto-файл руками
+	//Для отладки в основном и дебага. Безопасно ибо запилю сюда гейтвей
 	reflection.Register(s)
 
 	return s
@@ -41,11 +39,9 @@ func Serve(ctx context.Context, s *grpc.Server, addr string, log *zap.Logger) er
 	if err != nil {
 		return fmt.Errorf("listen %s: %w", addr, err)
 	}
-	//завершение процессов
 	go func() {
 		<-ctx.Done()
 		log.Info("grpc shutting down")
-		// так как graceful ждет окочания всех вызовов, то какой то вызов без таймаута может навсегда зависнуть, поэтому доп.таймер на завершение
 		stopped := make(chan struct{})
 		go func() {
 			s.GracefulStop()
@@ -54,21 +50,18 @@ func Serve(ctx context.Context, s *grpc.Server, addr string, log *zap.Logger) er
 
 		select {
 		case <-stopped:
+			//если вдруг до последнего будет не выключаться
 		case <-time.After(15 * time.Second):
 			log.Warn("grpc graceful stop timed out, forcing")
 			s.Stop()
 		}
 	}()
-
 	log.Info("grpc listening", zap.String("addr", addr))
-	return s.Serve(lis) // блокируется; после остановки вернёт nil
+	return s.Serve(lis)
 }
-
-// RecoveryInterceptor превращает панику в ошибку, чтобы процесс не падал.
 func RecoveryInterceptor(log *zap.Logger) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo,
 		handler grpc.UnaryHandler) (resp any, err error) {
-
 		defer func() {
 			if r := recover(); r != nil {
 				log.Error("panic in handler",
@@ -82,8 +75,6 @@ func RecoveryInterceptor(log *zap.Logger) grpc.UnaryServerInterceptor {
 		return handler(ctx, req)
 	}
 }
-
-// LoggingInterceptor пишет строку на каждый вызов.
 func LoggingInterceptor(log *zap.Logger) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo,
 		handler grpc.UnaryHandler) (any, error) {
@@ -97,15 +88,14 @@ func LoggingInterceptor(log *zap.Logger) grpc.UnaryServerInterceptor {
 			zap.String("code", code.String()),
 			zap.Duration("took", time.Since(start)),
 		}
-
 		switch code {
 		case codes.OK:
 			log.Info("grpc call", fields...)
 		case codes.Internal, codes.Unknown, codes.DataLoss:
-			// Наша вина — пишем с текстом ошибки.
+			// наша вина, поэтому пишем с текстом ошибки
 			log.Error("grpc call", append(fields, zap.Error(err))...)
 		default:
-			// Клиент прислал что-то не то — это не наша вина
+			// клиент прислал что-то не то, это не наша авария
 			log.Warn("grpc call", fields...)
 		}
 

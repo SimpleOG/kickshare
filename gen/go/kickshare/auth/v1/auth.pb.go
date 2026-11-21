@@ -22,6 +22,102 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type RegisterRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RegisterRequest) Reset() {
+	*x = RegisterRequest{}
+	mi := &file_kickshare_auth_v1_auth_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RegisterRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RegisterRequest) ProtoMessage() {}
+
+func (x *RegisterRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_kickshare_auth_v1_auth_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RegisterRequest.ProtoReflect.Descriptor instead.
+func (*RegisterRequest) Descriptor() ([]byte, []int) {
+	return file_kickshare_auth_v1_auth_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *RegisterRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *RegisterRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+type RegisterResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	User          *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RegisterResponse) Reset() {
+	*x = RegisterResponse{}
+	mi := &file_kickshare_auth_v1_auth_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RegisterResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RegisterResponse) ProtoMessage() {}
+
+func (x *RegisterResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_kickshare_auth_v1_auth_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RegisterResponse.ProtoReflect.Descriptor instead.
+func (*RegisterResponse) Descriptor() ([]byte, []int) {
+	return file_kickshare_auth_v1_auth_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *RegisterResponse) GetUser() *User {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
 type User struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -36,7 +132,7 @@ type User struct {
 
 func (x *User) Reset() {
 	*x = User{}
-	mi := &file_kickshare_auth_v1_auth_proto_msgTypes[0]
+	mi := &file_kickshare_auth_v1_auth_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -48,7 +144,7 @@ func (x *User) String() string {
 func (*User) ProtoMessage() {}
 
 func (x *User) ProtoReflect() protoreflect.Message {
-	mi := &file_kickshare_auth_v1_auth_proto_msgTypes[0]
+	mi := &file_kickshare_auth_v1_auth_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -61,7 +157,7 @@ func (x *User) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use User.ProtoReflect.Descriptor instead.
 func (*User) Descriptor() ([]byte, []int) {
-	return file_kickshare_auth_v1_auth_proto_rawDescGZIP(), []int{0}
+	return file_kickshare_auth_v1_auth_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *User) GetId() string {
@@ -106,107 +202,16 @@ func (x *User) GetCreatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
-type RegisterRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
-	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RegisterRequest) Reset() {
-	*x = RegisterRequest{}
-	mi := &file_kickshare_auth_v1_auth_proto_msgTypes[1]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RegisterRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RegisterRequest) ProtoMessage() {}
-
-func (x *RegisterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_kickshare_auth_v1_auth_proto_msgTypes[1]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RegisterRequest.ProtoReflect.Descriptor instead.
-func (*RegisterRequest) Descriptor() ([]byte, []int) {
-	return file_kickshare_auth_v1_auth_proto_rawDescGZIP(), []int{1}
-}
-
-func (x *RegisterRequest) GetEmail() string {
-	if x != nil {
-		return x.Email
-	}
-	return ""
-}
-
-func (x *RegisterRequest) GetPassword() string {
-	if x != nil {
-		return x.Password
-	}
-	return ""
-}
-
-type RegisterResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	User          *User                  `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RegisterResponse) Reset() {
-	*x = RegisterResponse{}
-	mi := &file_kickshare_auth_v1_auth_proto_msgTypes[2]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RegisterResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RegisterResponse) ProtoMessage() {}
-
-func (x *RegisterResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_kickshare_auth_v1_auth_proto_msgTypes[2]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RegisterResponse.ProtoReflect.Descriptor instead.
-func (*RegisterResponse) Descriptor() ([]byte, []int) {
-	return file_kickshare_auth_v1_auth_proto_rawDescGZIP(), []int{2}
-}
-
-func (x *RegisterResponse) GetUser() *User {
-	if x != nil {
-		return x.User
-	}
-	return nil
-}
-
 var File_kickshare_auth_v1_auth_proto protoreflect.FileDescriptor
 
 const file_kickshare_auth_v1_auth_proto_rawDesc = "" +
 	"\n" +
-	"\x1ckickshare/auth/v1/auth.proto\x12\x11kickshare.auth.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbc\x01\n" +
+	"\x1ckickshare/auth/v1/auth.proto\x12\x11kickshare.auth.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"C\n" +
+	"\x0fRegisterRequest\x12\x14\n" +
+	"\x05email\x18\x01 \x01(\tR\x05email\x12\x1a\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\"?\n" +
+	"\x10RegisterResponse\x12+\n" +
+	"\x04user\x18\x01 \x01(\v2\x17.kickshare.auth.v1.UserR\x04user\"\xbc\x01\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12\x14\n" +
@@ -214,15 +219,10 @@ const file_kickshare_auth_v1_auth_proto_rawDesc = "" +
 	"\x06status\x18\x04 \x01(\tR\x06status\x12%\n" +
 	"\x0eblocked_reason\x18\x05 \x01(\tR\rblockedReason\x129\n" +
 	"\n" +
-	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"C\n" +
-	"\x0fRegisterRequest\x12\x14\n" +
-	"\x05email\x18\x01 \x01(\tR\x05email\x12\x1a\n" +
-	"\bpassword\x18\x02 \x01(\tR\bpassword\"?\n" +
-	"\x10RegisterResponse\x12+\n" +
-	"\x04user\x18\x01 \x01(\v2\x17.kickshare.auth.v1.UserR\x04user2b\n" +
+	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt2b\n" +
 	"\vAuthService\x12S\n" +
-	"\bRegister\x12\".kickshare.auth.v1.RegisterRequest\x1a#.kickshare.auth.v1.RegisterResponseB\xc5\x01\n" +
-	"\x15com.kickshare.auth.v1B\tAuthProtoP\x01Z;github.com/OlegPC/kickshare/gen/go/kickshare/auth/v1;authv1\xa2\x02\x03KAX\xaa\x02\x11Kickshare.Auth.V1\xca\x02\x11Kickshare\\Auth\\V1\xe2\x02\x1dKickshare\\Auth\\V1\\GPBMetadata\xea\x02\x13Kickshare::Auth::V1b\x06proto3"
+	"\bRegister\x12\".kickshare.auth.v1.RegisterRequest\x1a#.kickshare.auth.v1.RegisterResponseB\xc7\x01\n" +
+	"\x15com.kickshare.auth.v1B\tAuthProtoP\x01Z=github.com/SimpleOG/kickshare/gen/go/kickshare/auth/v1;authv1\xa2\x02\x03KAX\xaa\x02\x11Kickshare.Auth.V1\xca\x02\x11Kickshare\\Auth\\V1\xe2\x02\x1dKickshare\\Auth\\V1\\GPBMetadata\xea\x02\x13Kickshare::Auth::V1b\x06proto3"
 
 var (
 	file_kickshare_auth_v1_auth_proto_rawDescOnce sync.Once
@@ -238,16 +238,16 @@ func file_kickshare_auth_v1_auth_proto_rawDescGZIP() []byte {
 
 var file_kickshare_auth_v1_auth_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_kickshare_auth_v1_auth_proto_goTypes = []any{
-	(*User)(nil),                  // 0: kickshare.auth.v1.User
-	(*RegisterRequest)(nil),       // 1: kickshare.auth.v1.RegisterRequest
-	(*RegisterResponse)(nil),      // 2: kickshare.auth.v1.RegisterResponse
+	(*RegisterRequest)(nil),       // 0: kickshare.auth.v1.RegisterRequest
+	(*RegisterResponse)(nil),      // 1: kickshare.auth.v1.RegisterResponse
+	(*User)(nil),                  // 2: kickshare.auth.v1.User
 	(*timestamppb.Timestamp)(nil), // 3: google.protobuf.Timestamp
 }
 var file_kickshare_auth_v1_auth_proto_depIdxs = []int32{
-	3, // 0: kickshare.auth.v1.User.created_at:type_name -> google.protobuf.Timestamp
-	0, // 1: kickshare.auth.v1.RegisterResponse.user:type_name -> kickshare.auth.v1.User
-	1, // 2: kickshare.auth.v1.AuthService.Register:input_type -> kickshare.auth.v1.RegisterRequest
-	2, // 3: kickshare.auth.v1.AuthService.Register:output_type -> kickshare.auth.v1.RegisterResponse
+	2, // 0: kickshare.auth.v1.RegisterResponse.user:type_name -> kickshare.auth.v1.User
+	3, // 1: kickshare.auth.v1.User.created_at:type_name -> google.protobuf.Timestamp
+	0, // 2: kickshare.auth.v1.AuthService.Register:input_type -> kickshare.auth.v1.RegisterRequest
+	1, // 3: kickshare.auth.v1.AuthService.Register:output_type -> kickshare.auth.v1.RegisterResponse
 	3, // [3:4] is the sub-list for method output_type
 	2, // [2:3] is the sub-list for method input_type
 	2, // [2:2] is the sub-list for extension type_name

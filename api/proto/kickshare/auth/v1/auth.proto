@@ -3,3 +3,24 @@ syntax = "proto3";
 package kickshare.auth.v1;
 
 import "google/protobuf/timestamp.proto";
+
+service AuthService{
+  rpc Register (RegisterRequest) returns (RegisterResponse);
+}
+message RegisterRequest{
+  string email = 1;
+  string password = 2;
+}
+
+message RegisterResponse{
+  User user = 1;
+}
+
+message User {
+  string id = 1;
+  string email = 2;
+  repeated string roles = 3;
+  string status = 4;
+  string blocked_reason = 5;
+  google.protobuf.Timestamp created_at = 6;
+}

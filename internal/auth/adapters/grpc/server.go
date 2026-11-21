@@ -3,10 +3,9 @@ package grpc
 import (
 	"context"
 
+	authv1 "github.com/SimpleOG/kickshare/gen/go/kickshare/auth/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-
-	authv1 "github.com/SimpleOG/kickshare/gen/go/kickshare/auth/v1"
 )
 
 type Server struct{}
