@@ -36,14 +36,12 @@ func (r *UserRepo) Create(ctx context.Context, u *domain.User) error {
 		CreatedAt:    u.CreatedAt,
 	})
 	if err != nil {
-		// 23505 — стандартный код Postgres для нарушения уникальности.
-		var pgErr *pgconn.PgError
-		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+
+		if pgErr, ok := errors.AsType[*pgconn.PgError](err); ok && pgErr.Code == "23505" {
 			return domain.ErrEmailTaken
 		}
 		return fmt.Errorf("insert user: %w", err)
 	}
-
 	// Забираем значения, которые проставила база (created_at, version).
 	*u = *toDomainUser(row)
 	return nil

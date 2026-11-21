@@ -33,7 +33,7 @@ func NewArgon2Hasher(maxParallel int) (*Argon2Hasher, error) {
 	}
 
 	h := &Argon2Hasher{
-		memory:      64 * 1024, // 64 МБ
+		memory:      64 * 1024,
 		iterations:  3,
 		parallelism: 2,
 		saltLen:     16,
@@ -81,11 +81,11 @@ func (h *Argon2Hasher) Verify(ctx context.Context, plain, encoded string) (bool,
 	}
 	defer h.sem.Release(1)
 
+	// параметры берём ИЗ СТРОКИ: иначе старые пароли отвалятся после смены настроек
 	got := argon2.IDKey([]byte(plain), salt,
 		params.iterations, params.memory, params.parallelism, uint32(len(want)))
 	return subtle.ConstantTimeCompare(got, want) == 1, nil
 }
-
 
 func (h *Argon2Hasher) VerifyDummy(ctx context.Context) {
 	_, _ = h.Verify(ctx, "whatever", h.dummyHash)

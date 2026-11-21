@@ -4,11 +4,19 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
+	"sync/atomic"
+	"time"
+
 	authv1 "github.com/SimpleOG/kickshare/gen/go/kickshare/auth/v1"
+	"github.com/SimpleOG/kickshare/internal/auth/adapters/crypto"
 	authgrpc "github.com/SimpleOG/kickshare/internal/auth/adapters/grpc"
 	authpg "github.com/SimpleOG/kickshare/internal/auth/adapters/postgres"
+	"github.com/SimpleOG/kickshare/internal/auth/usecase"
+	"github.com/SimpleOG/kickshare/pkg/clock"
 	"github.com/SimpleOG/kickshare/pkg/config"
 	"github.com/SimpleOG/kickshare/pkg/grpcx"
+	"github.com/SimpleOG/kickshare/pkg/idgen"
 	"github.com/SimpleOG/kickshare/pkg/logger"
 	"github.com/SimpleOG/kickshare/pkg/postgres"
 	"github.com/gin-gonic/gin"
@@ -16,19 +24,18 @@ import (
 	"go.uber.org/zap"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
-	"net/http"
-	"sync/atomic"
-	"time"
 )
 
 const readyzPingTimeout = 2 * time.Second
 
 type Config struct {
-	config.Common `mapstructure:",squash"`
+	config.Common     `mapstructure:",squash"`
+	Argon2MaxParallel int `mapstructure:"argon2_max_parallel"`
 }
 
 func LoadConfig() (Config, error) {
 	l := config.NewLoader("auth")
+	l.V().SetDefault("argon2_max_parallel", 0) //
 	var cfg Config
 	if err := l.Load(&cfg); err != nil {
 		return Config{}, err
@@ -66,12 +73,26 @@ func New(cfg Config, ctx context.Context) (*App, error) {
 	}
 	log.Info("connected to postgres", zap.Int("max_conns", cfg.PGMaxConns))
 
+	userRepo := authpg.NewUserRepo(pool)
+
+	hasher, err := crypto.NewArgon2Hasher(cfg.Argon2MaxParallel)
+	if err != nil {
+		return nil, fmt.Errorf("argon2: %w", err)
+	}
+
+	ids := idgen.UUIDv7{}
+	clk := clock.System
+
+	// use case  сценарии
+	registerUC := usecase.NewRegister(userRepo, hasher, ids, clk, log)
+
 	//grpc сервер
 
 	grpcSrv := grpcx.NewServer(log)
-	authv1.RegisterAuthServiceServer(grpcSrv, authgrpc.NewServer())
+	authv1.RegisterAuthServiceServer(grpcSrv, authgrpc.NewServer(registerUC, log))
+	
 	a := &App{cfg: cfg, log: log, pool: pool, grpc: grpcSrv}
-
+	a.grpc = grpcSrv
 	a.http = &http.Server{
 		Addr:              cfg.HTTPAddr,
 		Handler:           r,
