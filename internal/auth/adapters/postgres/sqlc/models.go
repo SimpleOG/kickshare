@@ -10,6 +10,17 @@ import (
 	"github.com/google/uuid"
 )
 
+type RefreshToken struct {
+	ID         uuid.UUID
+	UserID     uuid.UUID
+	FamilyID   uuid.UUID
+	TokenHash  []byte
+	ExpiresAt  time.Time
+	RevokedAt  *time.Time
+	ReplacedBy *uuid.UUID
+	CreatedAt  time.Time
+}
+
 type User struct {
 	ID            uuid.UUID
 	Email         string

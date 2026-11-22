@@ -6,6 +6,7 @@ import "google/protobuf/timestamp.proto";
 
 service AuthService{
   rpc Register (RegisterRequest) returns (RegisterResponse);
+  rpc Login    (LoginRequest)    returns (TokenPair);
 }
 message RegisterRequest{
   string email = 1;
@@ -23,4 +24,14 @@ message User {
   string status = 4;
   string blocked_reason = 5;
   google.protobuf.Timestamp created_at = 6;
+}
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+message TokenPair {
+  string access_token = 1;
+  google.protobuf.Timestamp access_expires_at = 2;
+  string refresh_token = 3;
+  google.protobuf.Timestamp refresh_expires_at = 4;
 }

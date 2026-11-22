@@ -37,3 +37,15 @@ func stringsToRoles(ss []string) []domain.Role {
 	}
 	return out
 }
+func toDomainToken(r sqlc.RefreshToken) *domain.RefreshToken {
+	return &domain.RefreshToken{
+		ID:         r.ID,
+		UserID:     r.UserID,
+		FamilyID:   r.FamilyID,
+		TokenHash:  r.TokenHash,
+		ExpiresAt:  r.ExpiresAt,
+		RevokedAt:  r.RevokedAt,  // nullable → уже *time.Time
+		ReplacedBy: r.ReplacedBy, // nullable → уже *uuid.UUID
+		CreatedAt:  r.CreatedAt,
+	}
+}

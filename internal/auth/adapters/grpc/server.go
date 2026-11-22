@@ -14,11 +14,12 @@ import (
 
 type Server struct {
 	register *usecase.Register
+	login    *usecase.Login
 	log      *zap.Logger
 }
 
-func NewServer(register *usecase.Register, log *zap.Logger) *Server {
-	return &Server{register: register, log: log}
+func NewServer(register *usecase.Register, login *usecase.Login, log *zap.Logger) *Server {
+	return &Server{register: register, login: login, log: log}
 }
 func (s *Server) Register(ctx context.Context, req *authv1.RegisterRequest) (*authv1.RegisterResponse, error) {
 	if req == nil || req.Email == "" || req.Password == "" {
@@ -46,5 +47,28 @@ func userToProto(u *domain.User) *authv1.User {
 		Status:        string(u.Status),
 		BlockedReason: u.BlockedReason,
 		CreatedAt:     timestamppb.New(u.CreatedAt),
+	}
+}
+func (s *Server) Login(ctx context.Context, req *authv1.LoginRequest) (*authv1.TokenPair, error) {
+	if req == nil || req.Email == "" || req.Password == "" {
+		return nil, status.Error(codes.InvalidArgument, "email and password are required")
+	}
+
+	pair, err := s.login.Handle(ctx, usecase.LoginCmd{
+		Email:    req.Email,
+		Password: req.Password,
+	})
+	if err != nil {
+		return nil, toGRPCError(s.log, err)
+	}
+
+	return tokenPairToProto(pair), nil
+}
+func tokenPairToProto(p domain.TokenPair) *authv1.TokenPair {
+	return &authv1.TokenPair{
+		AccessToken:      p.AccessToken,
+		AccessExpiresAt:  timestamppb.New(p.AccessExpiresAt),
+		RefreshToken:     p.RefreshToken,
+		RefreshExpiresAt: timestamppb.New(p.RefreshExpiresAt),
 	}
 }

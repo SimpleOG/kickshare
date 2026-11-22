@@ -6,3 +6,7 @@ type RegisterCmd struct {
 	Email    string
 	Password string
 }
+type LoginCmd struct {
+	Email    string
+	Password string
+}

@@ -30,12 +30,18 @@ const readyzPingTimeout = 2 * time.Second
 
 type Config struct {
 	config.Common     `mapstructure:",squash"`
-	Argon2MaxParallel int `mapstructure:"argon2_max_parallel"`
+	Argon2MaxParallel int           `mapstructure:"argon2_max_parallel"`
+	AccessTTL         time.Duration `mapstructure:"access_ttl"`
+	RefreshTTL        time.Duration `mapstructure:"refresh_ttl"`
+	JWTPrivateKey     string        `mapstructure:"jwt_private_key"`
 }
 
 func LoadConfig() (Config, error) {
 	l := config.NewLoader("auth")
-	l.V().SetDefault("argon2_max_parallel", 0) //
+	l.V().SetDefault("argon2_max_parallel", 0)
+	l.V().SetDefault("access_ttl", "15m")
+	l.V().SetDefault("refresh_ttl", "720h")
+	l.V().SetDefault("jwt_private_key", "")
 	var cfg Config
 	if err := l.Load(&cfg); err != nil {
 		return Config{}, err
@@ -86,11 +92,17 @@ func New(cfg Config, ctx context.Context) (*App, error) {
 	// use case  сценарии
 	registerUC := usecase.NewRegister(userRepo, hasher, ids, clk, log)
 
-	//grpc сервер
+	refreshRepo := authpg.NewRefreshRepo(pool)
+
+	issuer, err := crypto.NewIssuer(cfg.JWTPrivateKey, cfg.AccessTTL, cfg.RefreshTTL, log)
+	if err != nil {
+		return nil, fmt.Errorf("jwt issuer: %w", err)
+	}
+
+	loginUC := usecase.NewLogin(userRepo, refreshRepo, hasher, issuer, ids, clk, log)
 
 	grpcSrv := grpcx.NewServer(log)
-	authv1.RegisterAuthServiceServer(grpcSrv, authgrpc.NewServer(registerUC, log))
-	
+	authv1.RegisterAuthServiceServer(grpcSrv, authgrpc.NewServer(registerUC, loginUC, log))
 	a := &App{cfg: cfg, log: log, pool: pool, grpc: grpcSrv}
 	a.grpc = grpcSrv
 	a.http = &http.Server{

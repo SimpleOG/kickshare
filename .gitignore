@@ -2,3 +2,4 @@ kickshare_tz.md
 .idea
 kickshare_build_guide.md
 .gitignore
+configs/*.yaml

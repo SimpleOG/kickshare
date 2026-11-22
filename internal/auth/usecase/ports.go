@@ -1,5 +1,6 @@
 package usecase
 
+//Интерфейсы на все методы сервиса
 import (
 	"context"
 	"time"
@@ -25,4 +26,15 @@ type Clock interface {
 
 type IDGen interface {
 	New() uuid.UUID
+}
+
+type RefreshRepo interface {
+	Insert(ctx context.Context, t *domain.RefreshToken) error
+}
+
+type TokenIssuer interface {
+	IssueAccess(u *domain.User, familyID uuid.UUID, now time.Time) (string, time.Time, error)
+	NewRefresh() (plain string, hash []byte, err error)
+	HashRefresh(plain string) []byte
+	RefreshTTL() time.Duration
 }
