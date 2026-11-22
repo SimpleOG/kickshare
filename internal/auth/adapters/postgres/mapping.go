@@ -5,20 +5,19 @@ import (
 	"github.com/SimpleOG/kickshare/internal/auth/domain"
 )
 
-func toDomainUser(r sqlc.User) *domain.User {
+func toDomainUser(sU sqlc.User) *domain.User {
 	u := &domain.User{
-		ID:           r.ID,
-		Email:        r.Email,
-		PasswordHash: r.PasswordHash,
-		Roles:        stringsToRoles(r.Roles),
-		Status:       domain.Status(r.Status),
-		Version:      r.Version,
-		CreatedAt:    r.CreatedAt,
-		UpdatedAt:    r.UpdatedAt,
+		ID:           sU.ID,
+		Email:        sU.Email,
+		PasswordHash: sU.PasswordHash,
+		Roles:        stringsToRoles(sU.Roles),
+		Status:       domain.Status(sU.Status),
+		Version:      sU.Version,
+		CreatedAt:    sU.CreatedAt,
+		UpdatedAt:    sU.UpdatedAt,
 	}
-	// blocked_reason может быть NULL, поэтому в sqlc это *string
-	if r.BlockedReason != nil {
-		u.BlockedReason = *r.BlockedReason
+	if sU.BlockedReason != nil {
+		u.BlockedReason = *sU.BlockedReason
 	}
 	return u
 }

@@ -3,16 +3,48 @@ package grpc
 import (
 	"context"
 
+	authv1 "github.com/SimpleOG/kickshare/gen/go/kickshare/auth/v1"
+	"github.com/SimpleOG/kickshare/internal/auth/domain"
+	"github.com/SimpleOG/kickshare/internal/auth/usecase"
+	"go.uber.org/zap"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-
-	authv1 "github.com/SimpleOG/kickshare/gen/go/kickshare/auth/v1"
+	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
-type Server struct{}
+type Server struct {
+	register *usecase.Register
+	log      *zap.Logger
+}
 
-func NewServer() *Server { return &Server{} }
-
+func NewServer(register *usecase.Register, log *zap.Logger) *Server {
+	return &Server{register: register, log: log}
+}
 func (s *Server) Register(ctx context.Context, req *authv1.RegisterRequest) (*authv1.RegisterResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "not implemented yet")
+	if req == nil || req.Email == "" || req.Password == "" {
+		return nil, status.Error(codes.InvalidArgument, "email and password are required")
+	}
+	u, err := s.register.Handle(ctx, usecase.RegisterCmd{
+		Email:    req.Email,
+		Password: req.Password,
+	})
+	if err != nil {
+		return nil, toGRPCError(s.log, err)
+	}
+	return &authv1.RegisterResponse{User: userToProto(u)}, nil
+}
+
+func userToProto(u *domain.User) *authv1.User {
+	roles := make([]string, len(u.Roles))
+	for i, r := range u.Roles {
+		roles[i] = string(r)
+	}
+	return &authv1.User{
+		Id:            u.ID.String(),
+		Email:         u.Email,
+		Roles:         roles,
+		Status:        string(u.Status),
+		BlockedReason: u.BlockedReason,
+		CreatedAt:     timestamppb.New(u.CreatedAt),
+	}
 }
